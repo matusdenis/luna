@@ -25,7 +25,7 @@
       email: "luna.pesnicky@gmail.com",
       phone: "0948 441 117",
       address: "Holíčska 26, 851 05 Bratislava",
-      youtube: "",
+      youtube: "https://www.youtube.com/@luna.dievcazobrazku",
       instagram: "http://www.instagram.com/divadlo.oskar/",
       facebook: "https://www.facebook.com/divadlo.oskar/",
       spotify: "",
