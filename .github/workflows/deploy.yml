@@ -65,6 +65,19 @@ jobs:
           php -l config.php
           php -l api.php
 
+      # režim „pripravujeme“: kým existuje súbor COMING_SOON, hlavná stránka je coming-soon.html
+      # (admin, API a ochrana osobných údajov ostávajú dostupné, obchod presmeruje na úvod)
+      - name: Režim „Stránka sa pripravuje“
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          if [ -f COMING_SOON ]; then
+            cp coming-soon.html index.html
+            printf '\n# režim pripravujeme\n<IfModule mod_rewrite.c>\n  RewriteRule ^(obchod|obchodne-podmienky)\\.html$ / [R=302,L]\n</IfModule>\n' >> .htaccess
+            echo "Režim PRIPRAVUJEME zapnutý"; tail -4 .htaccess
+          else
+            echo "Plný web"
+          fi
+
       # každá verzia dostane pri CSS/JS vlastné číslo (?v=…), aby prehliadače nebrali staré súbory z cache
       - name: Verzie súborov (cache)
         if: steps.check.outputs.skip != 'true'
@@ -119,6 +132,6 @@ jobs:
             mkdir -p -f \"$dir\";
             mirror --reverse --verbose --parallel=1 --no-perms \
               --exclude-glob .git* --exclude ^\.git/ --exclude ^\.github/ \
-              --exclude-glob README.md --exclude-glob .DS_Store \
+              --exclude-glob README.md --exclude-glob .DS_Store --exclude-glob COMING_SOON \
               ./ \"$dir\"" || { echo "::error::Nahrávanie zlyhalo. Ak je vyššie „Host key verification failed“, Websupport zmenil kľúče servera – treba ich v deploy.yml aktualizovať."; exit 1; }
           echo "Hotovo – web nahraný do $FTP_DIR"
